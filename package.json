@@ -1,0 +1,12 @@
+{
+  "name": "jadee-profile",
+  "private": true,
+  "scripts": {
+    "build": "node scripts/covers.mjs && node scripts/render.mjs --all",
+    "refresh": "node scripts/render.mjs",
+    "test": "node --test scripts/*.test.mjs"
+  },
+  "dependencies": {
+    "@napi-rs/canvas": "0.1.80"
+  }
+}

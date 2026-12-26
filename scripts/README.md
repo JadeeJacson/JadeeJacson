@@ -1,0 +1,17 @@
+# Contribution Quest
+
+The public GitHub calendar supplies one level (0–4) for each day, Sunday through Saturday. The map shows 26 weeks ending on the latest Saturday in that calendar. Each level adds ten pixels of height. No account credentials are sent to the calendar endpoint.
+
+A* minimizes steps plus two units per level climbed. The robot can cross any height, even on dense maps. The two planned paths meet a fixed arcade sequence at the gate. The ball, paddle and brick impacts are choreographed. GitHub displays a rendered GIF, so the profile needs no JavaScript or model calls.
+
+## Build
+
+Use Node.js 22+, npm, curl, FFmpeg and DejaVu Sans Mono. From the repository root run:
+
+```sh
+npm ci --ignore-scripts
+npm test
+npm run build
+```
+
+Run `npm run refresh` to regenerate only the map. Use `npm run build -- --offline` to render from the committed calendar snapshot. The weekly workflow runs on Sundays at 06:23 UTC and can also be started manually. Invalid or incomplete calendar data stops the update before publication.
