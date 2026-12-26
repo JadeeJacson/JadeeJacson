@@ -13,7 +13,25 @@ const cal = process.argv.includes("--offline")
         { encoding: "utf8" },
       ),
     );
-const { levels, from, to } = cal;
+const { levels, counts, from, to } = cal;
+const total = counts.reduce((sum, n) => sum + n, 0);
+const peak = Math.max(1, ...counts);
+// Keep quiet days visible even when one day accounts for most of the activity.
+const heights = counts.map((n) =>
+  n ? Math.round(8 + (42 * Math.log1p(n)) / Math.log1p(peak)) : 0,
+);
+const monthMarks = [];
+for (let i = 0; i < counts.length; i++) {
+  const date = new Date(Date.parse(from) + i * 86400000);
+  if (date.getUTCDate() === 1) {
+    monthMarks.push({
+      x: 45 + 30 * Math.floor(i / 7),
+      label: date
+        .toLocaleString("en-US", { month: "short", timeZone: "UTC" })
+        .toUpperCase(),
+    });
+  }
+}
 console.log(from, to, levels.filter(Boolean).length, "active days");
 const bg = createCanvas(960, 440),
   canvas = createCanvas(960, 440),
@@ -158,14 +176,14 @@ const { path, gate: F } = plan(levels),
   goal = path.at(-1);
 const route = path.map((p) => {
   const [x, y] = xy(p);
-  return [x, y - 10 * levels[key(p)]];
+  return [x, y - heights[key(p)]];
 });
 const colors = [
   ["#1a3948", "#102538", "#295467", "#34586a"],
-  ["#19605f", "#103a44", "#144855", "#2b8580"],
-  ["#20967e", "#155160", "#157064", "#49c7a1"],
-  ["#33c998", "#156872", "#158978", "#78e8bc"],
-  ["#74f6b4", "#23887f", "#23b389", "#c0ffce"],
+  ["#24a59a", "#115565", "#146a6c", "#66f3cc"],
+  ["#29cd9a", "#146579", "#178373", "#78ffb2"],
+  ["#6ceaa5", "#196d71", "#1b9179", "#b3ffd7"],
+  ["#caff9b", "#27917b", "#36ae8e", "#e6ffd5"],
 ];
 function block(x, y, h, i) {
   let [top, side, front, edge] = colors[i];
@@ -192,9 +210,13 @@ function block(x, y, h, i) {
     top,
   );
   b(x - 7, y - 7 - h, 25, 1, edge);
-  if (i > 1) {
-    b(x - 15, y + 10 - h, 3, 2, edge);
-    b(x - 9, y + 10 - h, 3, 2, edge);
+  if (i) {
+    for (let row = 0; row * 6 + 10 < h; row++) {
+      for (let col = 0; col < 4; col++) {
+        const lit = (row * 13 + col * 7 + x + y) % 5 < 3;
+        b(x - 15 + col * 5, y + 11 - h + row * 6, 3, 2, lit ? edge : "#104454");
+      }
+    }
   }
 }
 const bot = [
@@ -276,9 +298,10 @@ function quest(t) {
   txt(
     41,
     126,
-    "26 weeks   /   " +
+    total +
+      " contributions  /  " +
       levels.filter(Boolean).length +
-      " active days   /   A* routing",
+      " active days",
     mint,
     17,
   );
@@ -304,7 +327,11 @@ function quest(t) {
   for (let { x, y, z } of cells) {
     let [a, d] = xy([x, y]);
     let k = cl((t - 0.023 * x) / 0.72);
-    block(a, d, 4 + R(z * 10 * k), z);
+    block(a, d, 4 + R(heights[key([x, y])] * k), z);
+  }
+  for (const { x, label } of monthMarks) {
+    b(x - 9, 360, 2, 15, "#458e94");
+    txt(x - 2, 373, label, "#9ed9df", 14);
   }
   let [ex, ey] = route.at(-1);
   halo(ex, ey - 38, 52, "#ffc1684c");
@@ -329,13 +356,12 @@ function quest(t) {
   }
   let [x, y] = point(u);
   y -= 4;
-  if (t < 1.4)
-    y = xy(path[0])[1] - 4 - R(10 * levels[key(path[0])] * cl(t / 0.72));
+  if (t < 1.4) y = xy(path[0])[1] - 4 - R(heights[key(path[0])] * cl(t / 0.72));
   if (t < 9.2) {
     let h = cl((9.2 - t) / 0.55);
     for (let j = 0; j < 3; j++) {
       let [a, d] = xy([17, 4 + j]);
-      d -= 10 * levels[key([17, 4 + j])];
+      d -= heights[key([17, 4 + j])];
       b(a - 3, d - 4 - 24 * h, 6, 24 * h, "#ff8954");
       b(a - 6, d - 4 - 27 * h, 12, 4, gold);
     }
@@ -367,8 +393,7 @@ function quest(t) {
       }
     }
   }
-  const lift =
-    10 * Math.max(...path.slice(F, F + 4).map((p) => levels[key(p)]));
+  const lift = Math.max(...path.slice(F, F + 4).map((p) => heights[key(p)]));
   if (t >= 5.98 && t < 9.16) {
     b(x - 24, 267 - lift, 48, 8, "#2196ab");
     b(x - 24, 266 - lift, 48, 5, mint);

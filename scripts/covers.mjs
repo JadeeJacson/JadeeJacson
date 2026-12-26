@@ -1,14 +1,7 @@
 import { createCanvas } from "@napi-rs/canvas";
 import { writeFileSync } from "node:fs";
-const names = ["memory", "guard", "fund", "token", "ice", "zero"];
-const accents = [
-  "#6ffad2",
-  "#8bbfff",
-  "#ffca6e",
-  "#ffb463",
-  "#5ddff4",
-  "#da99ff",
-];
+const names = ["memory", "guard", "neon", "token"];
+const accents = ["#6ffad2", "#8bbfff", "#ff78ce", "#ffb463"];
 const board = createCanvas(336, 156),
   g = board.getContext("2d");
 g.scale(2, 2);
@@ -99,15 +92,43 @@ for (const [i, name] of names.entries()) {
       c,
     );
   } else if (i === 2) {
-    for (let k = 0; k < 8; k++) {
-      const h = [6, 14, 11, 25, 21, 33, 27, 42][k];
-      box(54 + k * 8, 57 - h, 5, h, c + "98");
-      box(54 + k * 8, 57 - h, 5, 2, c);
+    // Striped sunset, receding lane markers and a rear-view pixel coupe.
+    for (let y = -19; y <= 19; y++) {
+      const w = Math.round(Math.sqrt(19 * 19 - y * y));
+      if (y < 0 || y % 4 !== 0)
+        box(84 - w, 29 + y, 2 * w, 1, y < 0 ? "#ffc085" : "#ff728c");
     }
-    for (let x = 0; x < 59; x++) {
-      let y = 42 - x * 0.5 + 4 * Math.cos(x * 0.23);
-      box(54 + x, y, 2, 2, "#fff4ce");
+    for (let j = 0; j < 32; j++) {
+      const w = 13 + 2 * j;
+      box(84 - w, 44 + j, w * 2, 1, "#161b35");
+      for (const side of [-1, 1]) {
+        box(83 + side * w, 44 + j, 3, 1, c);
+        if (j % 10 < 6)
+          box(84 + side * Math.round(w * 0.65), 44 + j, 3, 1, "#67f3ff");
+      }
     }
+    for (let j = 0; j < 5; j++) {
+      const w = 13 + j * 2;
+      box(84 - w, 34 + 2 * j, 2 * w, 2, j === 0 ? "#ffb3ec" : "#5b4685");
+      if (j > 0) box(87 - w, 34 + 2 * j, 2 * w - 6, 2, "#102339");
+    }
+    box(61, 44, 46, 17, "#08152c");
+    box(60, 44, 48, 4, "#ee67bb");
+    box(61, 44, 46, 1, "#fef7ff");
+    box(59, 55, 50, 3, "#773575");
+    box(60, 56, 48, 1, "#ff99de");
+    for (const x of [63, 93]) {
+      box(x, 49, 12, 4, "#ff334e");
+      box(x + 1, 50, 10, 1, "#ffe5a0");
+      box(x + 5, 49, 2, 4, "#201329");
+      box(x, 59, 9, 5, "#070d1e");
+      box(x + 1, 59, 5, 2, "#89e5ff");
+    }
+    box(80, 51, 8, 3, "#ffe6cc");
+    box(55, 40, 58, 2, "#241334");
+    box(55, 39, 58, 1, "#ff91dc");
+    box(65, 42, 3, 2, "#040e1c");
+    box(100, 42, 3, 2, "#040e1c");
   } else if (i === 3) {
     tile(
       66,
@@ -137,34 +158,6 @@ for (const [i, name] of names.entries()) {
     for (let j = 0; j < 3; j++) {
       box(68, 54 + j * 4, 32, 3, c);
       box(70, 54 + j * 4, 11, 1, "#fff3c1");
-    }
-  } else if (i === 4) {
-    for (let y = 0; y < 50; y++) {
-      const w = Math.round(Math.min(y * 0.88, (50 - y) * 0.8));
-      box(84 - w, 12 + y, w * 2, 1, c);
-      box(84, 12 + y, w, 1, "#217fa8");
-      box(84 - w, 12 + y, 2, 1, "#e0ffff");
-      box(84 + w, 12 + y, 2, 1, c);
-      box(84, 12 + y, 2, 1, "#dbffff");
-    }
-    for (let k = 0; k < 5; k++) {
-      box(48 + k * 4, 21 + k * 6, 21, 1, c);
-      box(96 + k * 3, 29 + k * 6, 25, 1, "#baffff");
-    }
-  } else {
-    for (let k = -1; k <= 1; k++) {
-      g.save();
-      g.translate(84 + 19 * k, 37 + 5 * Math.abs(k));
-      g.rotate(0.32 * k);
-      box(-13, -20, 26, 40, c);
-      box(-11, -18, 22, 36, d);
-      for (let y = -8; y <= 8; y++) {
-        const w = 8 - Math.abs(y);
-        box(-w, y, w * 2, 1, k ? c : "#fff0f7");
-      }
-      box(-9, -16, 3, 3, c);
-      box(6, 13, 3, 3, c);
-      g.restore();
     }
   }
   for (let j = 0; j < 3; j++) box(8 + j * 4, 8, 2, 2, j ? c + "80" : c);

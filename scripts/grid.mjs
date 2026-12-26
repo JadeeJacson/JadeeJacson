@@ -1,20 +1,42 @@
-// GitHub exposes 0–4 intensity levels on the public contributions page.
+// Join the public count tooltips to the calendar cells by id, independent of row order.
 // Retain 26 columns ending on the latest Saturday visible to visitors.
 export function calendar(html) {
   const days = new Map();
+  const countsById = new Map();
+  for (const [, id, value] of html.matchAll(
+    /<tool-tip\b[^>]*\bfor="([^"]+)"[^>]*>\s*(No|[\d,]+) contributions?\b/gi,
+  )) {
+    countsById.set(
+      id,
+      value.toLowerCase() === "no" ? 0 : Number(value.replaceAll(",", "")),
+    );
+  }
   for (const [tag] of html.matchAll(/<td\b[^>]*>/gi)) {
     const date = tag.match(/data-date="(\d{4}-\d\d-\d\d)"/)?.[1];
     const level = tag.match(/data-level="([0-4])"/)?.[1];
-    if (date && level !== undefined) days.set(date, Number(level));
+    if (!date || level === undefined) continue;
+    const id = tag.match(/\sid="([^"]+)"/)?.[1];
+    const count = countsById.get(id);
+    if (
+      !Number.isSafeInteger(count) ||
+      Boolean(count) !== Boolean(Number(level))
+    )
+      throw Error("Missing or inconsistent contribution count for " + date);
+    days.set(date, { count, level: Number(level) });
   }
   const end = new Date([...days.keys()].sort().at(-1));
   if (!Number.isFinite(+end)) throw Error("No contribution data");
   end.setUTCDate(end.getUTCDate() - ((end.getUTCDay() + 1) % 7));
   const date = (i) =>
     new Date(+end + (i - 181) * 86400000).toISOString().slice(0, 10);
-  const levels = Array.from({ length: 182 }, (_, i) => days.get(date(i)));
-  if (levels.includes(undefined)) throw Error("Missing days in calendar");
-  return { from: date(0), to: date(181), levels };
+  const entries = Array.from({ length: 182 }, (_, i) => days.get(date(i)));
+  if (entries.includes(undefined)) throw Error("Missing days in calendar");
+  return {
+    from: date(0),
+    to: date(181),
+    levels: entries.map((d) => d.level),
+    counts: entries.map((d) => d.count),
+  };
 }
 export const key = ([x, y]) => 7 * x + y;
 export function astar(levels, start, end, lo, hi) {

@@ -1,6 +1,6 @@
 # Contribution Quest
 
-The public GitHub calendar supplies one level (0–4) for each day, Sunday through Saturday. The map shows 26 weeks ending on the latest Saturday in that calendar. Each level adds ten pixels of height. No account credentials are sent to the calendar endpoint.
+The public GitHub calendar supplies a contribution count and a color level (0–4) for each day, Sunday through Saturday. The map shows 26 weeks ending on the latest Saturday in that calendar. Color reflects the GitHub level. Active tiles rise by 8–50 pixels using log(1 + count) scaled against the busiest day. Empty dates remain flat. No account credentials are sent to the calendar endpoint.
 
 A* minimizes steps plus two units per level climbed. The robot can cross any height, even on dense maps. The two planned paths meet a fixed arcade sequence at the gate. The ball, paddle and brick impacts are choreographed. GitHub displays a rendered GIF, so the profile needs no JavaScript or model calls.
 

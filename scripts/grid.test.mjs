@@ -2,19 +2,29 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { calendar, plan, key, astar } from "./grid.mjs";
 test("calendar ignores a partial week and fails on missing dates", () => {
-  const html = Array.from(
-    { length: 185 },
-    (_, i) =>
-      '<td data-level="' +
-      (i % 5) +
-      '" data-date="' +
-      new Date(Date.UTC(2025, 0, 5 + i)).toISOString().slice(0, 10) +
-      '">',
-  ).join("");
+  const html = Array.from({ length: 185 }, (_, i) => {
+    const date = new Date(Date.UTC(2025, 0, 5 + i)).toISOString().slice(0, 10);
+    const label = [
+      "No contributions",
+      "1 contribution",
+      "12 contributions",
+      "23 contributions",
+      "1,002 contributions",
+    ][i % 5];
+    return `<td data-level="${i % 5}" id="grid-${i}" data-date="${date}"></td><tool-tip for="grid-${i}">${label} on ${date}.</tool-tip>`;
+  })
+    .reverse()
+    .join("");
+  assert.throws(() => calendar(html.replace('for="grid-33"', 'for="invalid"')));
+  assert.throws(() =>
+    calendar(html.replaceAll("1 contribution on", "No contributions on")),
+  );
   const cal = calendar(html);
   assert.equal(cal.from, "2025-01-05");
   assert.equal(cal.to, "2025-07-05");
   assert.equal(cal.levels.length, 182);
+  assert.deepEqual(cal.counts.slice(0, 5), [0, 1, 12, 23, 1002]);
+  assert.equal(cal.counts.length, 182);
   assert.throws(() => calendar(html.replace("2025-03-01", "")));
 });
 test("A* prefers a short detour to a steep climb", () => {
