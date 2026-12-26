@@ -15,3 +15,7 @@ npm run build
 ```
 
 Run `npm run refresh` to regenerate only the map. Use `npm run build -- --offline` to render from the committed calendar snapshot. The weekly workflow runs on Sundays at 06:23 UTC and can also be started manually. Invalid or incomplete calendar data stops the update before publication.
+
+## Publish
+
+The workflow commits the generated maps, then pins both README image URLs to that exact commit and pushes both commits together. This gives every new map a fresh URL for both animation and reduced motion. For a manual publication, run `node scripts/pin-quest.mjs` after committing the new images, then commit both README files before pushing.

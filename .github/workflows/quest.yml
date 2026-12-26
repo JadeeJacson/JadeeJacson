@@ -31,5 +31,9 @@ jobs:
             git config user.name 'github-actions[bot]'
             git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
             git commit -m "Refresh the 26-week contribution map"
+            # Both revisions travel in the same push. The profile always references a complete render.
+            node scripts/pin-quest.mjs
+            git add README.md README.en.md
+            git commit -m "Point both profiles to the new map revision"
             git -c credential.helper= -c 'credential.helper=!gh auth git-credential' push origin HEAD:main
           fi
