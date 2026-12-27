@@ -49,6 +49,6 @@
 - [零日 ↗](https://jadeejacson.github.io/zero-day/) · 潜入题材卡牌 Roguelike
 
 <picture>
-  <source media="(prefers-reduced-motion: reduce)" srcset="https://raw.githubusercontent.com/JadeeJacson/JadeeJacson/27af58808c4153977afec685b5620ff9ad91316c/assets/quest.png">
-  <img src="https://raw.githubusercontent.com/JadeeJacson/JadeeJacson/27af58808c4153977afec685b5620ff9ad91316c/assets/quest.gif" width="100%" alt="机器人在立体贡献日历上寻路、打砖块、抵达终点">
+  <source media="(prefers-reduced-motion: reduce)" srcset="https://raw.githubusercontent.com/JadeeJacson/JadeeJacson/3696d1aac1ef7cece5148734313bd8d15df8c94c/assets/quest.png">
+  <img src="https://raw.githubusercontent.com/JadeeJacson/JadeeJacson/3696d1aac1ef7cece5148734313bd8d15df8c94c/assets/quest.gif" width="100%" alt="机器人在立体贡献日历上寻路、打砖块、抵达终点">
 </picture>

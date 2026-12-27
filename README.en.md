@@ -49,6 +49,6 @@ I’m an AI student who builds tools and games. Lately I’ve been experimenting
 - [Zero-Day ↗](https://jadeejacson.github.io/zero-day/) · Stealth deckbuilding roguelike
 
 <picture>
-  <source media="(prefers-reduced-motion: reduce)" srcset="https://raw.githubusercontent.com/JadeeJacson/JadeeJacson/27af58808c4153977afec685b5620ff9ad91316c/assets/quest.png">
-  <img src="https://raw.githubusercontent.com/JadeeJacson/JadeeJacson/27af58808c4153977afec685b5620ff9ad91316c/assets/quest.gif" width="100%" alt="A robot navigates a 3D contribution calendar, breaks three bricks and reaches the flag.">
+  <source media="(prefers-reduced-motion: reduce)" srcset="https://raw.githubusercontent.com/JadeeJacson/JadeeJacson/3696d1aac1ef7cece5148734313bd8d15df8c94c/assets/quest.png">
+  <img src="https://raw.githubusercontent.com/JadeeJacson/JadeeJacson/3696d1aac1ef7cece5148734313bd8d15df8c94c/assets/quest.gif" width="100%" alt="A robot navigates a 3D contribution calendar, breaks three bricks and reaches the flag.">
 </picture>
